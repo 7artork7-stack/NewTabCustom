@@ -30,35 +30,14 @@ body {
   justify-content:center;
 }
 
-main {
-  width:min(100%,520px);
-}
-
-.topline {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  color:var(--muted);
-  font-size:12px;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-}
-
-.dot {
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:#777;
-  display:inline-block;
-  margin-right:8px;
-}
+main { width:min(100%,520px); }
 
 .clock {
   font-size:clamp(64px,18vw,100px);
   font-weight:300;
   letter-spacing:-.075em;
   line-height:1;
-  margin:48px 0 8px;
+  margin:0 0 8px;
   font-variant-numeric:tabular-nums;
 }
 
@@ -80,9 +59,7 @@ form {
   height:58px;
 }
 
-form:focus-within {
-  border-color:#555;
-}
+form:focus-within { border-color:#555; }
 
 .search-icon {
   color:#888;
@@ -100,9 +77,7 @@ input {
   font-size:15px;
 }
 
-input::placeholder {
-  color:#777;
-}
+input::placeholder { color:#777; }
 
 .hint {
   color:#666;
@@ -146,28 +121,14 @@ input::placeholder {
   white-space:nowrap;
 }
 
-.bottom {
-  margin-top:30px;
-  text-align:center;
-  color:#555;
-  font-size:11px;
-}
-
 @media (max-height:650px) {
-  .clock { margin-top:28px; }
   .date { margin-bottom:25px; }
-  .bottom { margin-top:20px; }
 }
 </style>
 </head>
 
 <body>
 <main>
-
-  <div class="topline">
-    <span><i class="dot"></i>Tu espacio</span>
-    <span id="status">LOCAL</span>
-  </div>
 
   <div class="clock" id="clock">--:--</div>
   <div class="date" id="date">Cargando fecha...</div>
@@ -188,19 +149,14 @@ input::placeholder {
     <div>
       <div class="weather-label">Clima actual</div>
       <div class="place" id="place">Detectando ubicación...</div>
-      <div class="condition" id="condition">Esperando permisos...</div>
+      <div class="condition" id="condition">Consultando clima...</div>
     </div>
     <div class="temp" id="temp">--°</div>
   </section>
 
-  <div class="bottom">
-    Simple · oscuro · sin distracciones
-  </div>
-
 </main>
 
 <script>
-// RELOJ Y FECHA
 const clock = document.getElementById('clock');
 const dateEl = document.getElementById('date');
 
@@ -223,8 +179,6 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 15000);
 
-
-// DESCRIPCIONES DEL CLIMA
 const descriptions = {
   0:'Despejado',
   1:'Mayormente despejado',
@@ -249,13 +203,10 @@ const descriptions = {
   99:'Tormenta fuerte'
 };
 
-
-// CLIMA AUTOMÁTICO SEGÚN EL DISPOSITIVO
 async function loadWeather() {
   const condition = document.getElementById('condition');
   const place = document.getElementById('place');
   const temp = document.getElementById('temp');
-  const status = document.getElementById('status');
 
   if (!navigator.geolocation) {
     place.textContent = 'Ubicación no disponible';
@@ -269,17 +220,11 @@ async function loadWeather() {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
-        place.textContent = 'Tu ubicación';
-        condition.textContent = 'Consultando clima...';
-
         const url =
           `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto`;
 
         const response = await fetch(url);
-
-        if (!response.ok) {
-          throw new Error('Error al consultar el clima');
-        }
+        if (!response.ok) throw new Error();
 
         const data = await response.json();
 
@@ -287,29 +232,22 @@ async function loadWeather() {
           Math.round(data.current.temperature_2m) + '°';
 
         condition.textContent =
-          descriptions[data.current.weather_code] ||
-          'Condición actual';
+          descriptions[data.current.weather_code] || 'Condición actual';
 
-        status.textContent = 'CLIMA EN VIVO';
+        place.textContent = 'Ubicación actual';
 
       } catch {
         condition.textContent = 'No se pudo cargar el clima';
         temp.textContent = '--°';
-        status.textContent = 'LOCAL';
       }
     },
 
     error => {
-      place.textContent = 'Ubicación no autorizada';
+      place.textContent = 'Ubicación no disponible';
       temp.textContent = '--°';
-
-      if (error.code === 1) {
-        condition.textContent = 'Permite el acceso a tu ubicación';
-      } else if (error.code === 2) {
-        condition.textContent = 'Ubicación no disponible';
-      } else {
-        condition.textContent = 'Tiempo de espera agotado';
-      }
+      condition.textContent = error.code === 1
+        ? 'Permite el acceso a tu ubicación'
+        : 'No se pudo detectar la ubicación';
     },
 
     {
