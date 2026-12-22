@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Inicio</title>
+<style>
+  :root { color-scheme: dark; --bg:#050505; --panel:#101010; --line:#242424; --muted:#858585; --text:#f2f2f2; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100svh; padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+    background:var(--bg); color:var(--text); font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  main { width:min(100%,520px); }
+  .topline { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+  .dot { width:6px;height:6px;border-radius:50%;background:#777;display:inline-block;margin-right:8px; }
+  .clock { font-size:clamp(64px,18vw,100px); font-weight:300; letter-spacing:-.075em; line-height:1; margin:48px 0 8px; font-variant-numeric:tabular-nums; }
+  .date { color:var(--muted); font-size:14px; margin-bottom:42px; text-transform:capitalize; }
+  form { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 17px; height:58px; }
+  form:focus-within { border-color:#555; }
+  .search-icon { color:#888; font-size:20px; }
+  input { flex:1; min-width:0; background:transparent; border:0; outline:0; color:var(--text); font:inherit; font-size:15px; }
+  input::placeholder { color:#777; }
+  .hint { color:#666; font-size:11px; }
+  .weather { margin-top:18px; padding:19px 20px; border:1px solid var(--line); border-radius:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .weather-label { color:var(--muted); font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:7px; }
+  .place { font-size:14px; color:#ddd; }
+  .condition { color:var(--muted); font-size:12px; margin-top:5px; }
+  .temp { font-size:34px; font-weight:300; letter-spacing:-.05em; white-space:nowrap; }
+  .bottom { margin-top:30px; text-align:center; color:#555; font-size:11px; }
+  @media (max-height:650px) { .clock{margin-top:28px}.date{margin-bottom:25px}.bottom{margin-top:20px} }
+</style>
+</head>
+<body>
+<main>
+  <div class="topline"><span><i class="dot"></i>Tu espacio</span><span id="status">LOCAL</span></div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date">Cargando fecha…</div>
+
+  <form action="https://www.google.com/search" method="GET" role="search">
+    <span class="search-icon" aria-hidden="true">⌕</span>
+    <input name="q" type="search" placeholder="Buscar en Google…" autocomplete="off" aria-label="Buscar en Google">
+    <span class="hint">↵</span>
+  </form>
+
+  <section class="weather" aria-label="Clima actual">
+    <div>
+      <div class="weather-label">Clima actual</div>
+      <div class="place" id="place">Chiclayo, Perú</div>
+      <div class="condition" id="condition">Consultando el clima…</div>
+    </div>
+    <div class="temp" id="temp">--°</div>
+  </section>
+  <div class="bottom">Simple · oscuro · sin distracciones</div>
+</main>
+<script>
+  const clock = document.getElementById('clock');
+  const dateEl = document.getElementById('date');
+  function updateTime() {
+    const now = new Date();
+    clock.textContent = now.toLocaleTimeString('es-PE', {hour:'2-digit', minute:'2-digit', hour12:false});
+    dateEl.textContent = now.toLocaleDateString('es-PE', {weekday:'long', day:'numeric', month:'long'});
+  }
+  updateTime();
+  setInterval(updateTime, 15000);
+
+  const descriptions = {
+    0:'Despejado', 1:'Mayormente despejado', 2:'Parcialmente nublado', 3:'Nublado',
+    45:'Niebla', 48:'Niebla', 51:'Llovizna ligera', 53:'Llovizna', 55:'Llovizna intensa',
+    61:'Lluvia ligera', 63:'Lluvia', 65:'Lluvia intensa', 71:'Nieve ligera', 73:'Nieve',
+    75:'Nieve intensa', 80:'Chubascos ligeros', 81:'Chubascos', 82:'Chubascos intensos',
+    95:'Tormenta', 96:'Tormenta con granizo', 99:'Tormenta fuerte'
+  };
+  async function loadWeather() {
+    const condition = document.getElementById('condition');
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-6.7714&longitude=-79.8409&current=temperature_2m,weather_code&timezone=America%2FLima';
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('weather unavailable');
+      const data = await response.json();
+      document.getElementById('temp').textContent = Math.round(data.current.temperature_2m) + '°';
+      condition.textContent = descriptions[data.current.weather_code] || 'Condición actual';
+      document.getElementById('status').textContent = 'CLIMA EN VIVO';
+    } catch {
+      condition.textContent = 'No se pudo cargar · revisa tu conexión';
+      document.getElementById('temp').textContent = '--°';
+    }
+  }
+  loadWeather();
+</script>
+</body>
+</html><!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Inicio</title>
+<style>
+  :root { color-scheme: dark; --bg:#050505; --panel:#101010; --line:#242424; --muted:#858585; --text:#f2f2f2; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100svh; padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+    background:var(--bg); color:var(--text); font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  main { width:min(100%,520px); }
+  .topline { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+  .dot { width:6px;height:6px;border-radius:50%;background:#777;display:inline-block;margin-right:8px; }
+  .clock { font-size:clamp(64px,18vw,100px); font-weight:300; letter-spacing:-.075em; line-height:1; margin:48px 0 8px; font-variant-numeric:tabular-nums; }
+  .date { color:var(--muted); font-size:14px; margin-bottom:42px; text-transform:capitalize; }
+  form { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 17px; height:58px; }
+  form:focus-within { border-color:#555; }
+  .search-icon { color:#888; font-size:20px; }
+  input { flex:1; min-width:0; background:transparent; border:0; outline:0; color:var(--text); font:inherit; font-size:15px; }
+  input::placeholder { color:#777; }
+  .hint { color:#666; font-size:11px; }
+  .weather { margin-top:18px; padding:19px 20px; border:1px solid var(--line); border-radius:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .weather-label { color:var(--muted); font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:7px; }
+  .place { font-size:14px; color:#ddd; }
+  .condition { color:var(--muted); font-size:12px; margin-top:5px; }
+  .temp { font-size:34px; font-weight:300; letter-spacing:-.05em; white-space:nowrap; }
+  .bottom { margin-top:30px; text-align:center; color:#555; font-size:11px; }
+  @media (max-height:650px) { .clock{margin-top:28px}.date{margin-bottom:25px}.bottom{margin-top:20px} }
+</style>
+</head>
+<body>
+<main>
+  <div class="topline"><span><i class="dot"></i>Tu espacio</span><span id="status">LOCAL</span></div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date">Cargando fecha…</div>
+
+  <form action="https://www.google.com/search" method="GET" role="search">
+    <span class="search-icon" aria-hidden="true">⌕</span>
+    <input name="q" type="search" placeholder="Buscar en Google…" autocomplete="off" aria-label="Buscar en Google">
+    <span class="hint">↵</span>
+  </form>
+
+  <section class="weather" aria-label="Clima actual">
+    <div>
+      <div class="weather-label">Clima actual</div>
+      <div class="place" id="place">Chiclayo, Perú</div>
+      <div class="condition" id="condition">Consultando el clima…</div>
+    </div>
+    <div class="temp" id="temp">--°</div>
+  </section>
+  <div class="bottom">Simple · oscuro · sin distracciones</div>
+</main>
+<script>
+  const clock = document.getElementById('clock');
+  const dateEl = document.getElementById('date');
+  function updateTime() {
+    const now = new Date();
+    clock.textContent = now.toLocaleTimeString('es-PE', {hour:'2-digit', minute:'2-digit', hour12:false});
+    dateEl.textContent = now.toLocaleDateString('es-PE', {weekday:'long', day:'numeric', month:'long'});
+  }
+  updateTime();
+  setInterval(updateTime, 15000);
+
+  const descriptions = {
+    0:'Despejado', 1:'Mayormente despejado', 2:'Parcialmente nublado', 3:'Nublado',
+    45:'Niebla', 48:'Niebla', 51:'Llovizna ligera', 53:'Llovizna', 55:'Llovizna intensa',
+    61:'Lluvia ligera', 63:'Lluvia', 65:'Lluvia intensa', 71:'Nieve ligera', 73:'Nieve',
+    75:'Nieve intensa', 80:'Chubascos ligeros', 81:'Chubascos', 82:'Chubascos intensos',
+    95:'Tormenta', 96:'Tormenta con granizo', 99:'Tormenta fuerte'
+  };
+  async function loadWeather() {
+    const condition = document.getElementById('condition');
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=-6.7714&longitude=-79.8409&current=temperature_2m,weather_code&timezone=America%2FLima';
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('weather unavailable');
+      const data = await response.json();
+      document.getElementById('temp').textContent = Math.round(data.current.temperature_2m) + '°';
+      condition.textContent = descriptions[data.current.weather_code] || 'Condición actual';
+      document.getElementById('status').textContent = 'CLIMA EN VIVO';
+    } catch {
+      condition.textContent = 'No se pudo cargar · revisa tu conexión';
+      document.getElementById('temp').textContent = '--°';
+    }
+  }
+  loadWeather();
+</script>
+</body>
+</html>
